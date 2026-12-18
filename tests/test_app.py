@@ -89,6 +89,25 @@ def test_signup_rejects_duplicate_registration(client, activity_data):
     assert activity_data["Chess Club"]["participants"].count(email) == 1
 
 
+def test_signup_preserves_existing_participants(client, activity_data):
+    # Arrange
+    email = "newstudent@mergington.edu"
+
+    # Act
+    response = client.post(
+        "/activities/Chess%20Club/signup",
+        params={"email": email},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert activity_data["Chess Club"]["participants"] == [
+        "student@mergington.edu",
+        "other@mergington.edu",
+        email,
+    ]
+
+
 def test_signup_returns_not_found_for_unknown_activity(client):
     # Arrange
     email = "newstudent@mergington.edu"
